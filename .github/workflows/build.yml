@@ -93,13 +93,13 @@ jobs:
           # Port vsock musi być ten sam w konfiguracji płytki, modem.conf i kodzie
           PORT_BOARD=$(grep -oP 'BOARD_RILBRIDGE_VSOCK_PORT\s*:=\s*\K[0-9]+' device/aerophone/BoardConfig.mk)
           PORT_CONF=$(grep -oP '^vsock_port\s*=\s*\K[0-9]+' device/aerophone/telephony/modem.conf)
-          PORT_CODE=$(grep -oP 'vsock_port\s*=\s*\K[0-9]+' telephony/host/rilbridged.cc | head -1)
+          PORT_CODE=$(grep -oP 'kDefaultVsockPort\\s*=\\s*\\K[0-9]+' telephony/host/rilbridged.cc | head -1)
           echo "  vsock: board=${PORT_BOARD} conf=${PORT_CONF} code=${PORT_CODE}"
           [[ "${PORT_BOARD}" == "${PORT_CONF}" && "${PORT_BOARD}" == "${PORT_CODE}" ]] \
             || { echo "niespójny port vsock"; exit 1; }
 
           # Wersja protokołu w .proto musi być zgodna z tą w kodzie
-          grep -q 'protocol_version(1)' telephony/host/rilbridged.cc \
+          grep -q 'kProtocolVersion = 1' telephony/host/rilbridged.cc \\
             && echo "  protokół: wersja 1 OK"
 
           echo "Konfiguracja płytki aerophone: OK"
