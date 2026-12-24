@@ -27,11 +27,11 @@ QmiBackend::~QmiBackend() { Close(); }
 
 bool QmiBackend::Open(const std::string& device) {
   device_ = device;
-  // TODO: qmi_client_init(device, QMI_SERVICE_VOICE, ...)
-  //       + rejestracja indication handlerów dla VOICE/WMS/NAS/UIM
-  LOG(INFO) << "QmiBackend: otwieram " << device << " (szkielet — brak libqmi)";
-  state_ = "qmi:closed";
-  return true;
+  // Fail closed: no libqmi transport is linked yet, so the modem is not open.
+  LOG(WARNING) << "QmiBackend: brak transportu libqmi; backend pozostaje niedostępny: "
+               << device;
+  state_ = "qmi:unavailable:no-libqmi";
+  return false;
 }
 
 void QmiBackend::Close() {
