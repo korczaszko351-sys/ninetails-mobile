@@ -25,10 +25,11 @@ MbimBackend::~MbimBackend() { Close(); }
 
 bool MbimBackend::Open(const std::string& device) {
   device_ = device;
-  // TODO: libmbim — mbim_device_open() + subskrypcja indications
-  LOG(INFO) << "MbimBackend: otwieram " << device << " (szkielet — brak libmbim)";
-  state_ = "mbim:closed";
-  return true;
+  // Fail closed: no libmbim transport is linked yet, so the modem is not open.
+  LOG(WARNING) << "MbimBackend: brak transportu libmbim; backend pozostaje niedostępny: "
+               << device;
+  state_ = "mbim:unavailable:no-libmbim";
+  return false;
 }
 
 void MbimBackend::Close() { state_ = "mbim:closed"; }
